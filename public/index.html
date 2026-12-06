@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>手机预览工坊</title>
+<link rel="stylesheet" href="studio.css">
+</head>
+<body>
+
+<div class="app">
+
+  <!-- 左：对话 -->
+  <aside class="chat">
+    <header class="chat-head">
+      <div class="chat-title">
+        <span class="live" id="liveDot"></span>
+        <span class="pname" id="projectName">新对话</span>
+        <button class="icon-btn" id="closeProject" title="关闭项目">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        </button>
+      </div>
+      <div class="chat-sub" id="projectPill" hidden>
+        <span class="dot"></span>
+        <span id="actProject">未连接</span>
+      </div>
+    </header>
+
+    <div class="chat-log" id="actList"></div>
+
+    <div class="chat-compose">
+      <div class="compose-box">
+        <textarea id="chatInput" rows="1" placeholder="描述你要的改动，比如「首页卡片改成圆角大一点、浅蓝底」"></textarea>
+        <button class="send-btn" id="chatSend" title="发送（Ctrl/⌘ + Enter）">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5"/><path d="M5 12l7-7 7 7"/></svg>
+        </button>
+      </div>
+      <div class="compose-tip">发出去进队列，你的 Agent 取走后自动改文件</div>
+    </div>
+  </aside>
+
+  <!-- 右：画布 -->
+  <main class="canvas">
+    <div class="canvas-bar">
+      <div class="bar-left">
+        <button class="pill" id="pickFile">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>
+          打开
+        </button>
+        <button class="pill ghost" id="pickFolder" title="选一个目录">文件夹</button>
+        <button class="pill ghost" id="linkPath" title="不复制，直接盯住源目录，改一行就热刷新">链接文件夹</button>
+        <button class="pill ghost" id="pickPath" title="复制一份进来（一次性快照）">本地路径</button>
+        <button class="pill ghost" id="demoBtn">示例</button>
+        <button class="pill" id="agentBtn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M12 3v3m0 12v3M3 12h3m12 0h3"/><circle cx="12" cy="12" r="4.2"/></svg>
+          接入 Agent
+        </button>
+      </div>
+
+      <div class="bar-center">
+        <button class="device-pill" id="deviceBtn" title="换机型">
+          <span class="nm" id="barName">选择机型</span>
+          <span class="dim" id="barMeta"></span>
+          <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
+        </button>
+      </div>
+
+      <div class="bar-right">
+        <div class="seg" id="stateSeg" hidden></div>
+        <div class="diag" id="diagChip" hidden></div>
+      </div>
+    </div>
+
+    <div class="stage" id="stage">
+      <div class="frame-host" id="frameHost" hidden></div>
+      <div class="empty" id="emptyState">
+        <div class="empty-card">
+          <div class="empty-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M10.5 5.5h3"/></svg>
+          </div>
+          <h2>把 AI 写的页面放进来</h2>
+          <p>zip、单个 HTML、整个文件夹，或者直接链接一个本地目录。<br>选一台手机，就能看它在那块屏幕上到底长什么样。</p>
+          <div class="empty-row">
+            <button class="btn primary" id="emptyPick">选择文件</button>
+            <button class="btn" id="emptyFolder">选择文件夹</button>
+            <button class="btn ghost" id="emptyDemo">看示例</button>
+          </div>
+          <div class="recent" id="recentWrap" hidden>
+            <h4>最近打开</h4>
+            <div id="recentList"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="picker-hint" id="pickerHint">点一下要改的地方，然后在下面写要求</div>
+      <div class="picker-card" id="pickerCard">
+        <div class="pc-head">
+          <span class="pc-tag" id="pcTag">—</span>
+          <button class="pc-x" id="pcClose" title="取消">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+          </button>
+        </div>
+        <div class="pc-text" id="pcText"></div>
+        <textarea id="pcNote" rows="3" placeholder="这个世界要改成什么样？"></textarea>
+        <div class="pc-foot">
+          <button class="btn" id="pcCopy">复制</button>
+          <button class="btn primary" id="pcSend">发送给 Agent</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="dock">
+      <button class="tool" id="pickBtn" title="选元素（点画布里的元素直接提要求）">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v4M12 17v4M3 12h4M17 12h4"/><circle cx="12" cy="12" r="3.2"/></svg>
+      </button>
+      <span class="dock-sep"></span>
+      <button class="tool" id="rotateBtn" title="横竖屏">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="12" rx="2"/></svg>
+      </button>
+      <button class="tool" id="safeBtn" title="安全区">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M6 8h12M6 16h12"/></svg>
+      </button>
+      <button class="tool" id="reloadBtn" title="重新加载">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 5v6h-6"/></svg>
+      </button>
+      <button class="tool" id="fitBtn" title="适应窗口">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
+      </button>
+      <button class="zoom" id="zoomLabel" title="点一下换缩放">100%</button>
+    </div>
+
+    <!-- 机型弹层 -->
+    <div class="device-pop" id="devicePop" hidden>
+      <div class="pop-search">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.2-3.2"/></svg>
+        <input id="search" placeholder="搜机型，比如 15 Pro / Mate 60" autocomplete="off">
+      </div>
+      <div class="chips" id="brandChips"></div>
+      <div class="dev-list" id="deviceList"></div>
+    </div>
+  </main>
+</div>
+
+<div class="dropzone" id="dropzone">
+  <div class="inner">
+    <b>松手，直接预览</b>
+    <span>zip / 单个 HTML / 整个文件夹都可以</span>
+  </div>
+</div>
+
+<div class="busy" id="busy">
+  <div class="box"><span class="spin"></span><span id="busyText">正在准备…</span></div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<div class="modal" id="agentModal" hidden>
+  <div class="modal-box">
+    <div class="modal-head">
+      <h3>把你的 Agent 接进来</h3>
+      <button class="pc-x" id="agentClose" title="关闭">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+    <p class="modal-sub">工坊只负责「看」和「收需求」，不改你的代码。你平时用哪个 Agent 写代码，就把它挂上：
+      用户在预览里点元素提的要求会进队列，你的 Agent 一条命令取走，改完文件回一句，预览就跟着刷新。</p>
+    <div class="tabs" id="agentTabs"></div>
+    <pre class="code" id="agentCode"></pre>
+    <div class="modal-foot">
+      <button class="btn primary" id="agentCopy">复制</button>
+      <span class="modal-note" id="agentNote"></span>
+    </div>
+    <div class="modal-extra">
+      <div><b>MCP（推荐）</b>：Claude Code / Cursor / Cline / Windsurf / Codex 都支持，挂上之后 Agent 里会多出
+        <code>preview_requests</code>、<code>preview_focus</code>、<code>preview_done</code>、<code>preview_status</code> 四个工具。</div>
+      <div><b>不想接 MCP</b>：把项目里的 <code id="agentFile">PREVIEW_REQUESTS.md</code> 发给 Agent 让它读，或者直接用 HTTP 接口。</div>
+      <div class="modal-path">服务 <code id="agentBase">http://127.0.0.1:8900</code> · MCP 脚本 <code id="agentMcp">tools/mcp-server.mjs</code></div>
+    </div>
+  </div>
+</div>
+
+
+<input type="file" id="fileInput" accept=".zip,.html,.htm" hidden>
+<input type="file" id="folderInput" webkitdirectory directory multiple hidden>
+
+<script type="module" src="app.js"></script>
+</body>
+</html>

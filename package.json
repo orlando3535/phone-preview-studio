@@ -1,0 +1,23 @@
+{
+  "name": "phone-preview-studio",
+  "version": "0.1.0",
+  "private": false,
+  "description": "本地手机预览工坊：把 AI 写的页面拖进来，在 111 台真机上预览；支持 MCP，Agent 能接手用户在预览里提的改动。",
+  "type": "module",
+  "scripts": {
+    "start": "node server.mjs",
+    "mcp": "node tools/mcp-server.mjs",
+    "inbox": "node tools/inbox.mjs"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "license": "MIT",
+  "keywords": [
+    "mobile-preview",
+    "device-preview",
+    "mcp",
+    "ai-agent",
+    "foldable"
+  ]
+}
